@@ -424,8 +424,9 @@ ol {
 }
 .optional-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   margin-bottom: 12px;
 }
 .optional-card__tag {
@@ -1770,5 +1771,20 @@ ol {
 @media (min-width: 600px) {
   .roster__list {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* 活動タグの細かな調整 */
+.onsen-card__tag {
+  align-self: flex-start;
+}
+.chip {
+  white-space: nowrap;
+}
+@media (max-width: 374px) {
+  .chip {
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 15px;
   }
 }

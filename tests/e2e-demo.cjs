@@ -17,7 +17,7 @@ const check = (name, cond) => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}
   const body = await page.textContent('body');
   check('1. 確定事項が最初に表示', body.includes('冬合宿 2027') && body.includes('WINTER CAMP IN NIIGATA'));
   check('2. 温泉=全員参加', (await page.textContent('.onsen-card')).includes('全員参加') && (await page.textContent('.onsen-card')).includes('温泉'));
-  check('2. 選択制7項目', (await page.locator('.chip').count()) === 7 && (await page.textContent('.optional-card')).includes('希望者選択制'));
+  check('2. その他のアクティビティ8項目（観光含む）', (await page.locator('.chip').count()) === 8 && (await page.textContent('.optional-card')).includes('その他のアクティビティ') && (await page.textContent('.optional-card')).includes('観光'));
   check('3. 場所・日数・予算', body.includes('新潟') && body.includes('3日間（二泊三日）') && body.includes('3万円〜4万円'));
   await page.screenshot({ path: shots + 'm01-overview.png', fullPage: true });
 

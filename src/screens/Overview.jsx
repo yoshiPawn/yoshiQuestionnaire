@@ -79,8 +79,8 @@ export function CampFacts() {
 
         <div className="optional-card">
           <div className="optional-card__head">
-            <span className="optional-card__tag">希望者選択制</span>
-            <span className="optional-card__hint">参加したいものだけ</span>
+            <span className="optional-card__tag">その他のアクティビティ</span>
+            <span className="optional-card__hint">気になるものに参加してみてね！</span>
           </div>
           <ul className="chips">
             {CAMP.optionalActivities.map((a) => (

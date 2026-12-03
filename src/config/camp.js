@@ -20,6 +20,7 @@ export const CAMP = {
     { id: 'sushi', label: '寿司づくり', icon: '🍣' },
     { id: 'mahjong', label: '麻雀', icon: '🀄' },
     { id: 'cosplay', label: 'コスプレ', icon: '🎭' },
+    { id: 'sightseeing', label: '観光', icon: '🗺️' },
   ],
 };
 
