@@ -1,20 +1,19 @@
 /** 回答内容の説明文（確認画面・編集画面で共通） */
 import { MODE } from '../config/camp.js';
 import { formatJa, formatRange, groupRanges, rangeDays } from './dates.js';
-import { fillUnavailable, tripDays } from './selection.js';
+import { fillUnavailable, tripDaysAll } from './selection.js';
 import { PERIOD_END, PERIOD_START } from '../config/camp.js';
 
 const TOTAL_DAYS = rangeDays(PERIOD_START, PERIOD_END).length;
 
-export function describeAnswer(mode, { start, picked }) {
+export function describeAnswer(mode, { starts, picked }) {
   if (mode === MODE.AVAILABLE) {
-    if (!start) return { dates: [], ranges: [], text: 'まだ開始日が選ばれていません。', ready: false };
-    const days = tripDays(start);
-    const crosses = days[0].slice(0, 7) !== days[2].slice(0, 7);
+    if (!starts || !starts.length) return { dates: [], ranges: [], text: 'まだ開始日が選ばれていません。', ready: false };
+    const days = tripDaysAll(starts);
     return {
       dates: days,
-      ranges: [[days[0], days[2]]],
-      text: `${formatJa(days[0])}〜${formatJa(days[2])}の3日間は「行ける日」、それ以外の${TOTAL_DAYS - 3}日間は「行けない日」として集計されます。${crosses ? '（月をまたぐ日程です）' : ''}`,
+      ranges: groupRanges(days),
+      text: `選んだ${days.length}日間は「行ける日」、それ以外の${TOTAL_DAYS - days.length}日間は「行けない日」として集計されます。`,
       ready: true,
     };
   }

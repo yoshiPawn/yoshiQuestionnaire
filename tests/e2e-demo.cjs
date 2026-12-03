@@ -36,10 +36,13 @@ const check = (name, cond) => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}
   await page.click('[data-date="2027-01-10"]');
   let sel = await page.$$eval('.day.is-going', (els) => els.map((e) => e.dataset.date));
   check('5. 1/10 → 10,11,12 選択', JSON.stringify(sel) === JSON.stringify(['2027-01-10', '2027-01-11', '2027-01-12']));
-  await page.click('[data-date="2027-01-30"]');
   await page.click('text=一覧');
+  await page.click('[data-date="2027-01-30"]');
   sel = await page.$$eval('.day.is-going', (els) => els.map((e) => e.dataset.date));
-  check('7. 月またぎ 1/30 → 1/30,1/31,2/1（以前は解除）', JSON.stringify(sel) === JSON.stringify(['2027-01-30', '2027-01-31', '2027-02-01']));
+  check('複数選択 1/10＋1/30（月またぎ）→ 6日', JSON.stringify(sel) === JSON.stringify(['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-30', '2027-01-31', '2027-02-01']));
+  await page.click('[data-date="2027-01-10"]');
+  sel = await page.$$eval('.day.is-going', (els) => els.map((e) => e.dataset.date));
+  check('7. 開始日を再タップで解除 → 1/30,1/31,2/1 のみ', JSON.stringify(sel) === JSON.stringify(['2027-01-30', '2027-01-31', '2027-02-01']));
   await page.click('[data-date="2027-03-30"]');
   sel = await page.$$eval('.day.is-going', (els) => els.map((e) => e.dataset.date));
   check('3/30は開始日にできない', sel[0] === '2027-01-30');
@@ -148,6 +151,7 @@ const check = (name, cond) => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}
   await p3.click('text=回答方法・日程を変更する');
   await p3.click('text=行ける日を選ぶ');
   await p3.click('[data-date="2027-01-10"]');
+  await p3.click('[data-date="2027-01-20"]');
   await p3.click('text=確認へ進む');
   await p3.waitForSelector('.confirm-list');
   check('編集時は「更新する」ボタン', (await p3.locator('text=この内容で更新する').count()) === 1);
@@ -158,6 +162,7 @@ const check = (name, cond) => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}
   const after = await p3.textContent('[data-date="2027-01-11"] .heat__count');
   const count = await p3.textContent('.stat--main .stat__value');
   check('10/9. 編集が上書き反映・重複なし (1/11=1/2, 回答2人)', after === '1/2' && count.startsWith('2'));
+  check('複数の3日間が保存・集計される (1/21=1/2, 1/23=0/2)', (await p3.textContent('[data-date="2027-01-21"] .heat__count')) === '1/2' && (await p3.textContent('[data-date="2027-01-23"] .heat__count')) === '0/2');
   await p3.click('[data-date="2027-01-11"]');
   await p3.waitForTimeout(3000);
   await p3.screenshot({ path: shots + 'd11-results-pc.png', fullPage: false });

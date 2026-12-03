@@ -20,17 +20,23 @@ export function tripDays(start) {
   return Array.from({ length: TRIP_LENGTH }, (_, i) => addDays(start, i));
 }
 
+/** モードA：複数の開始日 → 行ける日すべて（各開始日から3日間の和集合） */
+export function tripDaysAll(starts) {
+  return sortISO(new Set((starts || []).flatMap(tripDays)));
+}
+
 /**
- * モードA：日付をタップしたときの次の開始日
- * - 同じ開始日をもう一度タップ → 解除
- * - それ以外 → 新しい開始日（以前の3日間は解除）
- * 戻り値: { start, error }
+ * モードA：日付をタップしたときの次の開始日リスト（複数選択可）
+ * - 選択済みの開始日をもう一度タップ → その3日間を解除
+ * - それ以外 → その日からの3日間を追加（これまでの選択は残る）
+ * 戻り値: { starts, error, action: 'added' | 'removed' | null }
  */
-export function tapAvailable(currentStart, iso) {
-  if (!inPeriod(iso)) return { start: currentStart, error: 'OUT_OF_PERIOD' };
-  if (currentStart === iso) return { start: null, error: null };
-  if (!canStartTrip(iso)) return { start: currentStart, error: 'START_TOO_LATE' };
-  return { start: iso, error: null };
+export function tapAvailable(starts, iso) {
+  const current = starts || [];
+  if (!inPeriod(iso)) return { starts: current, error: 'OUT_OF_PERIOD', action: null };
+  if (current.includes(iso)) return { starts: current.filter((d) => d !== iso), error: null, action: 'removed' };
+  if (!canStartTrip(iso)) return { starts: current, error: 'START_TOO_LATE', action: null };
+  return { starts: sortISO([...current, iso]), error: null, action: 'added' };
 }
 
 /**
@@ -83,9 +89,9 @@ export function normalizeAnswer(mode, picked) {
   const list = sortISO(new Set(picked || []));
   if (list.some((d) => !inPeriod(d))) throw new Error('OUT_OF_PERIOD');
   if (mode === MODE.AVAILABLE) {
-    if (list.length !== 1) throw new Error('NEED_ONE_START');
-    if (!canStartTrip(list[0])) throw new Error('START_TOO_LATE');
-    return { pickedDates: list, dates: tripDays(list[0]) };
+    if (list.length < 1) throw new Error('NEED_ONE_START');
+    if (list.some((d) => !canStartTrip(d))) throw new Error('START_TOO_LATE');
+    return { pickedDates: list, dates: tripDaysAll(list) };
   }
   if (mode === MODE.UNAVAILABLE) {
     return { pickedDates: list, dates: fillUnavailable(list).dates };

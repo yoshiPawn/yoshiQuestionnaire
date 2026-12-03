@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canStartTrip, fillUnavailable, normalizeAnswer, tapAvailable, tapUnavailable, tripDays } from '../src/lib/selection.js';
+import { canStartTrip, fillUnavailable, normalizeAnswer, tapAvailable, tapUnavailable, tripDays, tripDaysAll } from '../src/lib/selection.js';
 
 describe('モードA：行ける日', () => {
   it('1日選ぶと3日間が選択される', () => {
@@ -9,18 +9,26 @@ describe('モードA：行ける日', () => {
     expect(tripDays('2027-01-30')).toEqual(['2027-01-30', '2027-01-31', '2027-02-01']);
     expect(tripDays('2027-02-27')).toEqual(['2027-02-27', '2027-02-28', '2027-03-01']);
   });
-  it('新しい開始日で以前の3日間が置き換わる', () => {
-    let s = tapAvailable(null, '2027-01-10').start;
-    s = tapAvailable(s, '2027-01-20').start;
-    expect(s).toBe('2027-01-20');
-    expect(tapAvailable(s, '2027-01-20').start).toBe(null); // 同じ日で解除
+  it('複数の3日間を追加・解除できる', () => {
+    let s = tapAvailable([], '2027-01-10').starts;
+    s = tapAvailable(s, '2027-01-20').starts;
+    expect(s).toEqual(['2027-01-10', '2027-01-20']);
+    expect(tripDaysAll(s)).toEqual(['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-20', '2027-01-21', '2027-01-22']);
+    const r = tapAvailable(s, '2027-01-10'); // 開始日を再タップで解除
+    expect(r.action).toBe('removed');
+    expect(r.starts).toEqual(['2027-01-20']);
+  });
+  it('3日間の途中から追加すると範囲が延びる（重なりはまとめる）', () => {
+    const s = tapAvailable(['2027-01-10'], '2027-01-12').starts;
+    expect(tripDaysAll(s)).toEqual(['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14']);
+    expect(tripDaysAll(['2027-01-30', '2027-02-27'])).toEqual(['2027-01-30', '2027-01-31', '2027-02-01', '2027-02-27', '2027-02-28', '2027-03-01']);
   });
   it('期間外・3/30以降は開始日にできない', () => {
     expect(canStartTrip('2027-03-29')).toBe(true);
     expect(canStartTrip('2027-03-30')).toBe(false);
-    expect(tapAvailable(null, '2027-03-30').error).toBe('START_TOO_LATE');
-    expect(tapAvailable(null, '2026-12-31').error).toBe('OUT_OF_PERIOD');
-    expect(tapAvailable(null, '2027-04-01').error).toBe('OUT_OF_PERIOD');
+    expect(tapAvailable([], '2027-03-30').error).toBe('START_TOO_LATE');
+    expect(tapAvailable([], '2026-12-31').error).toBe('OUT_OF_PERIOD');
+    expect(tapAvailable([], '2027-04-01').error).toBe('OUT_OF_PERIOD');
   });
 });
 
@@ -58,9 +66,10 @@ describe('モードB：行けない日', () => {
 });
 
 describe('normalizeAnswer', () => {
-  it('モードAは開始日1つのみ', () => {
+  it('モードAは開始日1つ以上', () => {
     expect(() => normalizeAnswer('available', [])).toThrow('NEED_ONE_START');
-    expect(() => normalizeAnswer('available', ['2027-01-01', '2027-01-05'])).toThrow('NEED_ONE_START');
+    expect(normalizeAnswer('available', ['2027-01-01', '2027-01-05']).dates).toHaveLength(6);
+    expect(() => normalizeAnswer('available', ['2027-01-01', '2027-03-30'])).toThrow('START_TOO_LATE');
     expect(normalizeAnswer('available', ['2027-03-29']).dates).toEqual(['2027-03-29', '2027-03-30', '2027-03-31']);
   });
   it('モードBは0件も可（全日程OK）', () => {

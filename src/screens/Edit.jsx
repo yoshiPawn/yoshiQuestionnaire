@@ -140,7 +140,7 @@ function EditForm({ response, onSaved }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const isA = response.mode === 'available';
-  const summary = describeAnswer(response.mode, { start: response.picked_dates[0], picked: response.picked_dates });
+  const summary = describeAnswer(response.mode, { starts: response.picked_dates, picked: response.picked_dates });
   const clean = cleanName(name);
   const nameChanged = clean !== response.name;
 

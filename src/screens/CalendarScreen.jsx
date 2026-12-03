@@ -7,7 +7,7 @@ import { navigate } from '../hooks/useHashRoute.js';
 import { formatJa, formatRange, parseISO } from '../lib/dates.js';
 import { describeAnswer } from '../lib/describe.js';
 import { messageFor } from '../lib/errors.js';
-import { canStartTrip, fillUnavailable, inPeriod, tapAvailable, tapUnavailable, tripDays } from '../lib/selection.js';
+import { canStartTrip, fillUnavailable, inPeriod, tapAvailable, tapUnavailable, tripDays, tripDaysAll } from '../lib/selection.js';
 import { useDraft } from '../state/DraftContext.jsx';
 
 /** ④ 日程回答カレンダー */
@@ -21,7 +21,9 @@ export default function CalendarScreen() {
     else if (!draft.mode) navigate('/mode', { replace: true });
   }, [draft.name, draft.mode]);
 
-  const trip = useMemo(() => new Set(tripDays(draft.start)), [draft.start]);
+  const starts = draft.starts || [];
+  const trip = useMemo(() => new Set(tripDaysAll(draft.starts)), [draft.starts]);
+  const startSet = useMemo(() => new Set(draft.starts), [draft.starts]);
   const fill = useMemo(() => fillUnavailable(draft.picked), [draft.picked]);
   const pickedSet = useMemo(() => new Set(draft.picked), [draft.picked]);
   const filledSet = useMemo(() => new Set(fill.filled), [fill]);
@@ -30,14 +32,16 @@ export default function CalendarScreen() {
   const getCell = (iso) => {
     if (!inPeriod(iso)) return { disabled: true, className: 'is-disabled' };
     if (isA) {
-      if (trip.has(iso)) {
-        const idx = tripDays(draft.start).indexOf(iso);
+      if (startSet.has(iso)) {
         return {
-          className: `is-going ${idx === 0 ? 'is-range-start' : ''} ${idx === 2 ? 'is-range-end' : ''}`,
-          content: <span className="day__tag">{idx + 1}日目</span>,
-          label: `${idx + 1}日目（行ける日）`,
+          className: 'is-going is-range-start',
+          content: <span className="day__tag">開始</span>,
+          label: '開始日（行ける日）。もう一度タップでこの3日間を解除',
           pressed: true,
         };
+      }
+      if (trip.has(iso)) {
+        return { className: 'is-going', content: <span className="day__tag">✓</span>, label: '行ける日', pressed: true };
       }
       if (!canStartTrip(iso)) return { className: 'is-nostart', label: '開始日には選べません' };
       return { label: '未選択' };
@@ -50,13 +54,12 @@ export default function CalendarScreen() {
 
   const onSelect = (iso) => {
     if (isA) {
-      const { start, error } = tapAvailable(draft.start, iso);
+      const { starts: next, error, action } = tapAvailable(starts, iso);
       if (error) return toast(messageFor(error), 'error');
-      update({ start });
-      if (start) {
-        const days = tripDays(start);
-        toast(`${formatJa(days[0])}〜${formatJa(days[2])}を選びました`);
-      }
+      update({ starts: next });
+      const days = tripDays(iso);
+      const range = `${formatJa(days[0])}〜${formatJa(days[2])}`;
+      toast(action === 'removed' ? `${range}を解除しました` : `${range}を追加しました`);
     } else {
       const { picked, error } = tapUnavailable(draft.picked, iso);
       if (error === 'AUTO_FILLED')
@@ -70,12 +73,12 @@ export default function CalendarScreen() {
   };
 
   const initialMonth = (() => {
-    const first = isA ? draft.start : fill.dates[0];
+    const first = isA ? starts[0] : fill.dates[0];
     return first ? parseISO(first).m : 1;
   })();
 
-  const clear = () => update(isA ? { start: null } : { picked: [] });
-  const hasSelection = isA ? !!draft.start : draft.picked.length > 0;
+  const clear = () => update(isA ? { starts: [] } : { picked: [] });
+  const hasSelection = isA ? starts.length > 0 : draft.picked.length > 0;
 
   return (
     <section className="section calendar-screen">
@@ -130,7 +133,7 @@ export default function CalendarScreen() {
             ‹ 戻る
           </a>
           <div className="action-bar__status">
-            {isA ? (draft.start ? '3日間 選択中' : '未選択') : `行けない日 ${fill.dates.length}日`}
+            {isA ? (starts.length ? `行ける日 ${trip.size}日` : '未選択') : `行けない日 ${fill.dates.length}日`}
           </div>
           <button
             type="button"
@@ -150,7 +153,8 @@ function HowTo({ isA }) {
   return isA ? (
     <ol className="howto">
       <li>行ける3日間の<strong>1日目</strong>をタップ → 翌日・翌々日も自動で選ばれます。</li>
-      <li>別の日をタップすると、その日から3日間に選び直します（選べる開始日は1つだけ）。</li>
+      <li>行ける期間がほかにもあれば、続けて別の日をタップすると<strong>3日間を追加</strong>できます（何回でも可）。</li>
+      <li>「開始」と表示された日をもう一度タップすると、その3日間を解除します。</li>
       <li>開始日は3月29日まで（3月30日・31日は開始日にできません）。</li>
     </ol>
   ) : (
@@ -169,7 +173,7 @@ function Legend({ isA }) {
         <>
           <span className="legend__item">
             <i className="swatch swatch--going" />
-            行ける3日間
+            行ける日（「開始」は各3日間の1日目）
           </span>
           <span className="legend__item">
             <i className="swatch swatch--nostart" />

@@ -106,13 +106,16 @@ begin
   end if;
 
   if p_mode = 'available' then
-    if cardinality(v_picked) <> 1 then
+    -- 開始日は複数可。各開始日から 3 日間を行ける日とする（重なりはまとめる）
+    if cardinality(v_picked) < 1 then
       raise exception 'NEED_ONE_START' using errcode = 'P0001';
     end if;
-    if v_picked[1] > date '2027-03-29' then
+    if exists (select 1 from unnest(v_picked) x where x > date '2027-03-29') then
       raise exception 'START_TOO_LATE' using errcode = 'P0001';
     end if;
-    return array[v_picked[1], v_picked[1] + 1, v_picked[1] + 2];
+    select array_agg(distinct s.day + g.n order by s.day + g.n) into v_out
+      from unnest(v_picked) as s(day) cross join generate_series(0, 2) as g(n);
+    return v_out;
 
   elsif p_mode = 'unavailable' then
     -- 行けない日と行けない日の間に 3 日間の空きがなければ、間の日も行けない日にする

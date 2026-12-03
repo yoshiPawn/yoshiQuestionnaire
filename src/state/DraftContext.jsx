@@ -4,19 +4,23 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
  * 回答中の下書き（画面をまたいで保持）
  *  name       : 名前
  *  mode       : 'available' | 'unavailable' | null
- *  start      : モードAの開始日
+ *  starts     : モードAの開始日（複数可）
  *  picked     : モードBで手動選択した行けない日
  *  editId     : 編集中なら回答ID（新規回答なら null）
  * リロードしても消えないよう sessionStorage に保存（回答データの保存先ではない）。
  */
 const KEY = 'wc2027.draft';
-const EMPTY = { name: '', mode: null, start: null, picked: [], editId: null };
+const EMPTY = { name: '', mode: null, starts: [], picked: [], editId: null };
 
 const DraftContext = createContext(null);
 
 function initial() {
   try {
-    return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(KEY)) };
+    const saved = JSON.parse(sessionStorage.getItem(KEY)) || {};
+    // 旧形式（開始日1つ: start）からの移行
+    if (saved.start && !saved.starts) saved.starts = [saved.start];
+    delete saved.start;
+    return { ...EMPTY, ...saved };
   } catch {
     return EMPTY;
   }
@@ -42,7 +46,7 @@ export function DraftProvider({ children }) {
     setDraft({
       name: response.name,
       mode: response.mode,
-      start: isA ? response.picked_dates[0] || response.dates[0] || null : null,
+      starts: isA ? response.picked_dates : [],
       picked: isA ? [] : response.picked_dates,
       editId: response.id,
     });
@@ -58,5 +62,5 @@ export function useDraft() {
 
 /** 下書きから保存用の picked 配列を作る */
 export function pickedForSave(draft) {
-  return draft.mode === 'available' ? (draft.start ? [draft.start] : []) : draft.picked;
+  return draft.mode === 'available' ? draft.starts : draft.picked;
 }
