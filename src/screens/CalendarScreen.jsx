@@ -85,7 +85,7 @@ export default function CalendarScreen() {
         <span className="notice__icon" aria-hidden="true">
           ⚠️
         </span>
-        <p>少しでも行けない可能性がある場合には行けない側で登録してください</p>
+        <p>少しでも行けない可能性がある日はさけて登録してください。</p>
       </div>
 
       <div className="calendar-layout">

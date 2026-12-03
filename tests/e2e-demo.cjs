@@ -32,7 +32,7 @@ const check = (name, cond) => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}
   // モードA
   await page.click('text=行ける日を選ぶ');
   await page.waitForSelector('.calendar');
-  check('5. 注意文表示', (await page.textContent('.notice--alert')).includes('少しでも行けない可能性がある場合には行けない側で登録してください'));
+  check('5. 注意文表示', (await page.textContent('.notice--alert')).includes('少しでも行けない可能性がある日はさけて登録してください。'));
   await page.click('[data-date="2027-01-10"]');
   let sel = await page.$$eval('.day.is-going', (els) => els.map((e) => e.dataset.date));
   check('5. 1/10 → 10,11,12 選択', JSON.stringify(sel) === JSON.stringify(['2027-01-10', '2027-01-11', '2027-01-12']));
