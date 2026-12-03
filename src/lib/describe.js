@@ -34,7 +34,7 @@ export function describeAnswer(mode, { start, picked }) {
       ranges: groupRanges(dates),
       filled,
       text: `選んだ${dates.length}日間は「行けない日」、それ以外の${TOTAL_DAYS - dates.length}日間は「行ける日」として集計されます。${
-        filled.length ? `間隔が3日未満のため、${filled.map((d) => formatJa(d)).join('・')}を自動で行けない日にしています。` : ''
+        filled.length ? `間に3日間の空きがないため、${filled.map((d) => formatJa(d)).join('・')}を自動で行けない日にしています。` : ''
       }`,
       ready: true,
     };

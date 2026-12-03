@@ -35,9 +35,10 @@ export function tapAvailable(currentStart, iso) {
 
 /**
  * モードB：行けない日の自動補完
- * 隣り合う「行けない日」の間隔が3日未満（=差が2日以下）なら、間の日も行けない日にする。
- *   1/10 と 1/12（間隔2日）→ 1/11 を補完
- *   1/10 と 1/13（間隔3日）→ 補完しない
+ * 隣り合う「行けない日」の間に、行ける日が3日（合宿日数）続けて入らないなら、間の日も行けない日にする。
+ *   1/10 と 1/12（間は1日）  → 1/11 を補完
+ *   1/10 と 1/13（間は2日）  → 1/11・1/12 を補完
+ *   1/10 と 1/14（間は3日）  → 補完しない
  * 戻り値: { dates: 補完後の全行けない日, filled: 自動補完された日 }
  */
 export function fillUnavailable(picked) {
@@ -46,7 +47,8 @@ export function fillUnavailable(picked) {
   const filled = [];
   for (let i = 1; i < sorted.length; i++) {
     const gap = diffDays(sorted[i - 1], sorted[i]);
-    if (gap > 1 && gap < TRIP_LENGTH) {
+    const freeDays = gap - 1; // 間にある日数
+    if (freeDays > 0 && freeDays < TRIP_LENGTH) {
       for (let k = 1; k < gap; k++) {
         const d = addDays(sorted[i - 1], k);
         if (!all.has(d)) {

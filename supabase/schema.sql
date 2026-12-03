@@ -115,9 +115,9 @@ begin
     return array[v_picked[1], v_picked[1] + 1, v_picked[1] + 2];
 
   elsif p_mode = 'unavailable' then
-    -- 行けない日同士の間隔が 3 日未満なら間の日も行けない日にする
+    -- 行けない日と行けない日の間に 3 日間の空きがなければ、間の日も行けない日にする
     foreach d in array v_picked loop
-      if v_prev is not null and (d - v_prev) > 1 and (d - v_prev) < 3 then
+      if v_prev is not null and (d - v_prev - 1) between 1 and 2 then
         for k in 1 .. (d - v_prev - 1) loop
           v_out := v_out || (v_prev + k);
         end loop;
@@ -192,6 +192,13 @@ begin
   end if;
   return public._response_json(v_row);
 end $$;
+
+-- ---------------------------------------------------------------------
+-- 既存の回答を現在の補完ルールで再計算（ルール変更時のため。何度実行しても安全）
+-- ---------------------------------------------------------------------
+update public.responses
+   set dates = public._normalize_dates(mode, picked_dates)
+ where dates is distinct from public._normalize_dates(mode, picked_dates);
 
 -- 実行権限：内部関数は anon から隠し、公開 RPC のみ許可
 revoke all on function public._name_key(text)                  from public, anon, authenticated;

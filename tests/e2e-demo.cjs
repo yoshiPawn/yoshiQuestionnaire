@@ -85,7 +85,13 @@ const check = (name, cond) => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}
   await p2.click('[data-date="2027-01-12"]');
   await p2.click('[data-date="2027-01-13"]');
   ng = await p2.$$eval('.day.is-ng', (els) => els.map((e) => e.dataset.date));
-  check('6. 1/10,1/13 → 補完なし（再計算）', JSON.stringify(ng) === JSON.stringify(['2027-01-10', '2027-01-13']));
+  check('6. 1/10,1/13 → 11,12補完（再計算）', JSON.stringify(ng) === JSON.stringify(['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-13']));
+  await p2.click('[data-date="2027-01-13"]');
+  await p2.click('[data-date="2027-01-14"]');
+  ng = await p2.$$eval('.day.is-ng', (els) => els.map((e) => e.dataset.date));
+  check('6. 1/10,1/14 → 補完なし', JSON.stringify(ng) === JSON.stringify(['2027-01-10', '2027-01-14']));
+  await p2.click('[data-date="2027-01-14"]');
+  await p2.click('[data-date="2027-01-13"]');
   await p2.click('[data-date="2027-01-13"]');
   await p2.click('text=一覧');
   await p2.click('[data-date="2027-01-31"]');

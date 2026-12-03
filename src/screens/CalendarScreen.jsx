@@ -65,7 +65,7 @@ export default function CalendarScreen() {
       const before = fill.filled.length;
       const after = fillUnavailable(picked).filled.length;
       update({ picked });
-      if (after > before) toast('間隔が3日未満のため、間の日も行けない日にしました');
+      if (after > before) toast('間に3日間の空きがないため、間の日も行けない日にしました');
     }
   };
 
@@ -156,7 +156,7 @@ function HowTo({ isA }) {
   ) : (
     <ol className="howto">
       <li>行けない日を<strong>すべて</strong>タップしてください（何日でも可）。もう一度タップで解除。</li>
-      <li>行けない日同士の間隔が3日未満なら、間の日も自動で行けない日になります（例：10日と12日 → 11日も）。</li>
+      <li>行けない日と行けない日の間に3日間の空きがない場合は、間の日も自動で行けない日になります（例：10日と13日 → 11日・12日も）。</li>
       <li>選ばなかった日は「行ける日」として集計されます。</li>
     </ol>
   );
