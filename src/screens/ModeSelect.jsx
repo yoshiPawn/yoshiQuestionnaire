@@ -67,7 +67,7 @@ export default function ModeSelect() {
         ))}
       </div>
       <div className="notice notice--warn">
-        <strong>迷ったら</strong>：少しでも行けない可能性がある日がある場合は「行けない日を選ぶ」で登録してください。
+        <strong>迷ったら</strong>：少しでも行けない可能性がある日はさけて登録してください。
       </div>
       <div className="nav-row">
         <a className="btn btn--ghost" href={draft.editId ? `#/edit/${draft.editId}` : '#/'}>
