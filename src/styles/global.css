@@ -1795,3 +1795,32 @@ ol {
     font-size: 15px;
   }
 }
+
+/* 幅の狭いスマホでも上部バーのメニューが切れないようにする */
+@media (max-width: 399px) {
+  .topbar {
+    padding-left: 10px;
+    padding-right: 8px;
+  }
+  .topbar__brand {
+    font-size: 15px;
+  }
+  .topbar__nav a {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}
+/* とても狭い画面（iPhone SE 初代など）では上部バーの名前を隠してアイコンのみにする（大見出しに名前があるため） */
+@media (max-width: 359px) {
+  .topbar__brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .topbar__nav a {
+    padding: 0 9px;
+  }
+}
