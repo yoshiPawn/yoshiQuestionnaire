@@ -1,5 +1,5 @@
 /* =========================================================
-   冬合宿 2027 — 白・淡い青・ネイビー基調
+   NCC26 冬合宿日程アンケート — 白・淡い青・ネイビー基調
    ========================================================= */
 :root {
   --navy-900: #14213d;
@@ -241,10 +241,16 @@ ol {
   color: var(--white);
   background: radial-gradient(ellipse at 50% -20%, #3c5a8f 0, var(--navy-800) 55%, var(--navy-900) 100%);
 }
+.hero__heading {
+  margin: 0;
+  font-weight: 700;
+}
 .hero__eyebrow {
   display: inline-block;
-  font-size: 13px;
-  letter-spacing: 0.2em;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   color: var(--blue-200);
   border: 1px solid rgba(205, 224, 243, 0.4);
   border-radius: 999px;
@@ -253,7 +259,8 @@ ol {
 }
 .hero__title {
   font-family: var(--font-round);
-  font-size: clamp(34px, 9vw, 52px);
+  display: block;
+  font-size: clamp(26px, 8.2vw, 52px);
   line-height: 1.2;
   letter-spacing: 0.04em;
 }

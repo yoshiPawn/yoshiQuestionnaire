@@ -13,7 +13,7 @@ export default function Layout({ path, children }) {
       <header className="topbar">
         <a href="#/" className="topbar__brand">
           <SnowflakeIcon />
-          <span>{CAMP.title}</span>
+          <span>{CAMP.shortTitle}</span>
         </a>
         <nav className="topbar__nav" aria-label="メインメニュー">
           {NAV.map((n) => (

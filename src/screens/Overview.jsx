@@ -27,8 +27,10 @@ function Hero() {
           <span key={i} style={{ '--i': i }} />
         ))}
       </div>
-      <p className="hero__eyebrow">日程アンケート</p>
-      <h1 className="hero__title">{CAMP.title}</h1>
+      <h1 className="hero__heading">
+        <span className="hero__eyebrow">{CAMP.eventLabel}</span>
+        <span className="hero__title">{CAMP.heroTitle}</span>
+      </h1>
       <p className="hero__subtitle">{CAMP.subtitle}</p>
       <Mountains />
     </section>

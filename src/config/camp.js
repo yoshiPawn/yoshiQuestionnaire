@@ -4,7 +4,10 @@
  */
 
 export const CAMP = {
-  title: '冬合宿 2027',
+  title: 'NCC26 冬合宿日程アンケート', // ページ名・共有時のタイトル
+  eventLabel: 'NCC26', // トップ画面のタイトル上に表示
+  heroTitle: '冬合宿日程アンケート', // トップ画面の大見出し
+  shortTitle: 'NCC26 冬合宿', // 画面上部バーの表示（スマホで収まる短い名前）
   subtitle: 'WINTER CAMP IN NIIGATA',
   place: '新潟',
   days: '3日間（二泊三日）',
